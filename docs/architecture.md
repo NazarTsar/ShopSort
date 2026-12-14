@@ -7,6 +7,8 @@ flowchart TB
         VM --> UC[ClassifyProductUseCase: валідація]
         UC --> R[ClassificationRepository interface]
         VM --> CR[CatalogRepository interface]
+        UC -- "лише успіх" --> HR[HistoryRepository interface]
+        HR --> RHR[RoomHistoryRepository] --> DB[(Room: shopsort.db)]
         R --> RI[RemoteClassificationRepository]
         CR --> CRI[RemoteCatalogRepository]
         RI --> API[ShopSortApi: Retrofit + kotlinx.serialization]
@@ -30,7 +32,9 @@ flowchart TB
 3. `RemoteClassificationRepository` (Dispatchers.IO) → `POST /api/v1/classify`.
 4. Backend: Pydantic-валідація → `classifier.predict` → `extract_fields` → `ClassifyResponse`.
 5. DTO → mapper `toDomain()` → `Classification`; винятки → `toAppError()`.
-6. ViewModel → `Success` або `Error(message, retryable)`.
+6. Use case зберігає успішний результат у Room (`history`); помилки не зберігаються.
+7. ViewModel → `Success` або `Error(message, retryable)`.
+8. `HistoryScreen` спостерігає `Flow` з Room і оновлюється автоматично; деталі показують збережений результат без повторного виклику AI.
 
 ## Таймаути
 

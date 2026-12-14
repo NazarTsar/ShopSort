@@ -4,7 +4,7 @@
 
 | Частина | Технології |
 |---|---|
-| `mobile/` | Kotlin, Jetpack Compose, Retrofit, kotlinx.serialization |
+| `mobile/` | Kotlin, Jetpack Compose, Retrofit, kotlinx.serialization, Room |
 | `backend/` | Python 3.12, FastAPI, Pydantic, scikit-learn (TF-IDF + LogisticRegression) |
 | `docs/` | звіти лабораторних робіт |
 
@@ -57,3 +57,7 @@ cd mobile
 
 - [Лаба 1: концепція](docs/lab1/report.md)
 - [Лаба 2: MVP](docs/lab2/report.md)
+- [Лаба 3: Knowledge Base і vibe coding](docs/lab3/report.md)
+- [Лаба 4: локальна історія (Room)](docs/lab4/report.md)
+
+Knowledge Base: [docs/](docs/) (`project-overview`, `architecture`, `api-contract`, `ai-component`, `testing`, `ai-instructions` тощо).

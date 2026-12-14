@@ -21,6 +21,8 @@ cd mobile; .\gradlew testDebugUnitTest
 | `mobile/.../ClassifyProductUseCaseTest` | валідація до мережі, trim |
 | `mobile/.../ClassifyViewModelTest` | Idle→Loading→Success, retry після помилки, подвійне натискання, reset |
 | `mobile/.../CategoriesViewModelTest` | завантаження довідника, помилка і повтор |
+| `mobile/.../HistoryTest` | збереження лише успіху, порядок, порожній стан, видалення, маппінг Entity |
+| `mobile/src/androidTest/.../HistoryDaoTest` | Room DAO на пристрої: порядок, видалення, очищення (`gradlew connectedDebugAndroidTest`) |
 
 ## Обов'язкові ручні сценарії
 
@@ -29,3 +31,4 @@ cd mobile; .\gradlew testDebugUnitTest
 3. Backend зупинено → помилка «Сервер недоступний» + «Повторити»; після запуску backend повтор успішний.
 4. `SHOPSORT_FORCE_AI_ERROR=true` → повідомлення про недоступність AI.
 5. Довідник категорій → тап по прикладу → текст у полі → класифікація.
+6. Історія: два запити → обидва в списку, новіший зверху → закрити застосунок (свайп з недавніх) → відкрити → записи на місці → видалити один → перезапуск → запис не повернувся.
