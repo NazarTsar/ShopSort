@@ -16,7 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import androidx.navigation.navArgument
+import com.shopsort.app.presentation.history.HistoryDetailScreen
+import com.shopsort.app.presentation.history.HistoryScreen
+import com.shopsort.app.presentation.history.HistoryViewModel
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -29,6 +34,16 @@ import com.shopsort.app.presentation.theme.ShopSortTheme
 private object Routes {
     const val CLASSIFY = "classify"
     const val CATEGORIES = "categories"
+    const val HISTORY = "history"
+    const val HISTORY_DETAIL = "history/{id}"
+    fun historyDetail(id: Long) = "history/$id"
+}
+
+private fun titleFor(route: String?) = when (route) {
+    Routes.CATEGORIES -> "Категорії"
+    Routes.HISTORY -> "Історія"
+    Routes.HISTORY_DETAIL -> "Деталі результату"
+    else -> "ShopSort"
 }
 
 class MainActivity : ComponentActivity() {
@@ -46,10 +61,13 @@ class MainActivity : ComponentActivity() {
                 val classifyVm: ClassifyViewModel = viewModel(
                     factory = viewModelFactory { initializer { ClassifyViewModel(container.classifyProductUseCase) } },
                 )
+                val historyVm: HistoryViewModel = viewModel(
+                    factory = viewModelFactory { initializer { HistoryViewModel(container.historyRepository) } },
+                )
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text(if (route == Routes.CATEGORIES) "Категорії" else "ShopSort") },
+                            title = { Text(titleFor(route)) },
                             navigationIcon = {
                                 if (route != Routes.CLASSIFY && route != null) {
                                     TextButton(onClick = { nav.popBackStack() }) { Text("Назад") }
@@ -58,6 +76,7 @@ class MainActivity : ComponentActivity() {
                             actions = {
                                 if (route == Routes.CLASSIFY) {
                                     TextButton(onClick = { nav.navigate(Routes.CATEGORIES) }) { Text("Категорії") }
+                                    TextButton(onClick = { nav.navigate(Routes.HISTORY) }) { Text("Історія") }
                                 }
                             },
                         )
@@ -75,6 +94,16 @@ class MainActivity : ComponentActivity() {
                                 classifyVm.useExample(example)
                                 nav.popBackStack()
                             })
+                        }
+                        composable(Routes.HISTORY) {
+                            HistoryScreen(historyVm, onOpen = { nav.navigate(Routes.historyDetail(it)) })
+                        }
+                        composable(
+                            Routes.HISTORY_DETAIL,
+                            arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                        ) { entry ->
+                            val id = entry.arguments?.getLong("id") ?: -1L
+                            HistoryDetailScreen(historyVm, id, onDeleted = { nav.popBackStack() })
                         }
                     }
                 }

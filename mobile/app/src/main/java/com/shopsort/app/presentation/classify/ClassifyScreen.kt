@@ -94,7 +94,7 @@ private fun LoadingCard() {
 }
 
 @Composable
-fun ResultCard(result: Classification, onNew: (() -> Unit)? = null) {
+fun ResultCard(result: Classification, onNew: (() -> Unit)? = null, showTiming: Boolean = true) {
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
@@ -119,7 +119,10 @@ fun ResultCard(result: Classification, onNew: (() -> Unit)? = null) {
                 Text("Виділені поля", style = MaterialTheme.typography.labelMedium)
                 fields.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
             }
-            Text("Час обробки на сервері: ${result.processingMs} мс", style = MaterialTheme.typography.bodySmall)
+            if (showTiming) {
+                Text("Час обробки на сервері: ${result.processingMs} мс", style = MaterialTheme.typography.bodySmall)
+                Text("Результат збережено в історії", style = MaterialTheme.typography.bodySmall)
+            }
             if (onNew != null) {
                 OutlinedButton(onClick = onNew, modifier = Modifier.fillMaxWidth()) { Text("Нова перевірка") }
             }
