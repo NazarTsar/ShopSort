@@ -47,6 +47,13 @@ class ClassifyViewModel(
     /** Окрема дія повтору: введений текст зберігається. */
     fun retry() = classify()
 
+    /** Підстановка прикладу з довідника категорій: попередній результат скидається. */
+    fun useExample(example: String) {
+        job?.cancel()
+        _text.value = example
+        _state.value = ClassifyUiState.Idle
+    }
+
     /** Новий сценарій: очищення результату і поля вводу. */
     fun reset() {
         job?.cancel()

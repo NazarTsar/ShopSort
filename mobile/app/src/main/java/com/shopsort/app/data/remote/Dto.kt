@@ -26,6 +26,13 @@ data class ClassifyResponseDto(
 )
 
 @Serializable
+data class CategoryDto(
+    val code: String,
+    val label: String,
+    val examples: List<String> = emptyList(),
+)
+
+@Serializable
 data class ErrorDto(
     @SerialName("error_code") val errorCode: String = "unknown",
     val message: String = "",
