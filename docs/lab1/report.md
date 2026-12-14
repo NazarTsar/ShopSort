@@ -11,8 +11,7 @@
 | JDK для Gradle | JetBrains Runtime 25 (вбудований в Android Studio) |
 | Gradle / AGP | 9.6.0 / 9.5.3 |
 
-Базовий проєкт збирається (`gradlew assembleDebug` — BUILD SUCCESSFUL). Емулятор на цьому комп'ютері не стартує: у BIOS вимкнено апаратну віртуалізацію Intel VT-x (`systeminfo`: «Virtualization Enabled In Firmware: No»), тому для запуску треба увімкнути її в BIOS або використати телефон.
-Скріншоти запуску: `docs/screenshots/lab1_emulator.png`, `docs/screenshots/lab1_phone.png` (додаються після запуску).
+Базовий проєкт збирається (`gradlew assembleDebug` — BUILD SUCCESSFUL). Спершу емулятор не стартував: у BIOS була вимкнена апаратна віртуалізація Intel VT-x (`systeminfo`: «Virtualization Enabled In Firmware: No»). Після ввімкнення *Intel (VMX) Virtualization Technology* у BIOS `emulator -accel-check` показує «WHPX is installed and usable», і застосунок запускається на емуляторі Medium_Phone_API_37.0: `docs/screenshots/lab1_emulator.png`.
 
 ## 2. Вибір індустрії: торгівля
 

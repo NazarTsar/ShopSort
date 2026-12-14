@@ -47,7 +47,7 @@ flowchart LR
 | Перший запуск | «Історія порожня...» | `HistoryTest.empty history state and delete`; ручна перевірка | ✅ |
 | Успішний запит | результат з'являється в історії | `successful result is saved` | ✅ |
 | Два різні запити | власний вхід/результат, новіший зверху | `two requests - each has own input, newest first`; `HistoryDaoTest` (Room) | ✅ |
-| Повторний запуск | записи доступні | Room-файл у пам'яті пристрою; перевірка на пристрої | ⏳ перевіряється на емуляторі/телефоні |
+| Повторний запуск | записи доступні | емулятор: force-stop → запуск, записи на місці; `HistoryDaoTest` на емуляторі 1/1 | ✅ |
 | Помилка backend | не зберігається | `backend error is not saved` | ✅ |
 | Невалідний ввід | не зберігається | `invalid input is not saved` | ✅ |
 | Видалення | запис зникає, деталі → «не знайдено» | `empty history state and delete`; `HistoryDaoTest` | ✅ |
@@ -55,7 +55,7 @@ flowchart LR
 
 Автотести mobile: 17 (з них 7 нових в `HistoryTest`). Інструментальний тест Room `HistoryDaoTest` запускається командою `.\gradlew connectedDebugAndroidTest` на запущеному емуляторі або телефоні.
 
-Скріншоти: `docs/screenshots/lab4_history_empty.png`, `lab4_history_list.png`, `lab4_history_detail.png`, `lab4_delete_confirm.png` (робляться на пристрої).
+Скріншоти: `docs/screenshots/lab4_history_empty.png`, `lab4_history_list.png`, `lab4_history_detail.png`, `lab4_delete_confirm.png` (зняті на емуляторі Android 17).
 
 ## Що свідомо не зберігається
 
