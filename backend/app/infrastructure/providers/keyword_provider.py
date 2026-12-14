@@ -58,4 +58,4 @@ class KeywordProvider:
         total = sum(scores.values()) + 0.1 * len(scores)
         probabilities = {c: (s + 0.1) / total for c, s in scores.items()}
         top = max(probabilities, key=probabilities.get)
-        return ProviderPrediction(probabilities, matched[top][:3])
+        return ProviderPrediction(probabilities, matched[top][:3], in_vocabulary=any(scores.values()))

@@ -27,10 +27,18 @@ class ExtractedFieldsSchema(BaseModel):
     amount: str | None = None
 
 
-class ClassifyResponse(BaseModel):
+class AlternativeSchema(BaseModel):
     category: str
     category_label: str
     confidence: float
+
+
+class ClassifyResponse(BaseModel):
+    status: str = Field(description="ok | uncertain | no_result")
+    category: str | None
+    category_label: str | None
+    confidence: float | None
+    alternatives: list[AlternativeSchema]
     keywords: list[str]
     explanation: str
     extracted: ExtractedFieldsSchema
@@ -41,9 +49,11 @@ class ClassifyResponse(BaseModel):
     @classmethod
     def from_domain(cls, r: ClassificationResult) -> "ClassifyResponse":
         return cls(
+            status=r.status,
             category=r.category,
             category_label=r.category_label,
             confidence=r.confidence,
+            alternatives=[AlternativeSchema(**vars(a)) for a in r.alternatives],
             keywords=r.keywords,
             explanation=r.explanation,
             extracted=ExtractedFieldsSchema(**vars(r.extracted)),

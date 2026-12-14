@@ -9,6 +9,7 @@ from app.infrastructure.extractor import RegexFieldExtractor
 from app.infrastructure.providers.failing_provider import FailingProvider
 from app.infrastructure.providers.keyword_provider import KeywordProvider
 from app.services.classification_service import ClassificationService
+from app.services.result_policy import ResultPolicy
 
 
 @lru_cache
@@ -35,6 +36,11 @@ def build_service(settings: Settings) -> ClassificationService:
         extractor=RegexFieldExtractor(),
         fallback=KeywordProvider() if settings.fallback_enabled else None,
         timeout_s=settings.provider_timeout_s,
+        policy=ResultPolicy(
+            enabled=settings.uncertainty_handling,
+            uncertain_threshold=settings.uncertain_threshold,
+            no_result_threshold=settings.no_result_threshold,
+        ),
     )
 
 

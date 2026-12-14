@@ -1,4 +1,7 @@
-"""Прикладний сценарій класифікації. Не залежить від FastAPI і конкретної AI-бібліотеки."""
+"""Прикладний сценарій класифікації. Не залежить від FastAPI і конкретної AI-бібліотеки.
+
+Етапи: preprocessing.validate_text -> провайдер (AI) -> result_policy.interpret -> ClassificationResult.
+"""
 from __future__ import annotations
 
 import asyncio
@@ -7,23 +10,13 @@ import math
 import time
 
 from app.domain.categories import CATEGORY_LABELS
-from app.domain.errors import InvalidInputError, ProviderUnavailableError
+from app.domain.errors import ProviderUnavailableError
 from app.domain.interfaces import CategoryProvider, FieldExtractor
-from app.domain.models import ClassificationResult, ProviderPrediction
+from app.domain.models import ClassificationResult, ProviderPrediction, ResultStatus
+from app.services.preprocessing import MAX_LENGTH, MIN_LENGTH, validate_text  # noqa: F401 (реекспорт)
+from app.services.result_policy import ResultPolicy, explain, interpret
 
 logger = logging.getLogger("shopsort.service")
-
-MIN_LENGTH = 3
-MAX_LENGTH = 500
-
-
-def validate_text(raw: str) -> str:
-    text = raw.strip()
-    if len(text) < MIN_LENGTH or len(text) > MAX_LENGTH:
-        raise InvalidInputError(f"Опис має містити від {MIN_LENGTH} до {MAX_LENGTH} символів")
-    if not any(ch.isalpha() for ch in text):
-        raise InvalidInputError("Опис має містити хоча б одну літеру")
-    return text
 
 
 def _check_prediction(prediction: ProviderPrediction) -> None:
@@ -42,11 +35,13 @@ class ClassificationService:
         extractor: FieldExtractor,
         fallback: CategoryProvider | None = None,
         timeout_s: float = 2.0,
+        policy: ResultPolicy | None = None,
     ):
         self.provider = provider
         self.extractor = extractor
         self.fallback = fallback
         self.timeout_s = timeout_s
+        self.policy = policy or ResultPolicy()
 
     async def _call(self, provider: CategoryProvider, text: str) -> ProviderPrediction:
         prediction = await asyncio.wait_for(provider.predict(text), timeout=self.timeout_s)
@@ -69,23 +64,27 @@ class ClassificationService:
 
     async def classify(self, raw_text: str) -> ClassificationResult:
         started = time.perf_counter()
-        text = validate_text(raw_text)
-        prediction, provider_name, is_fallback = await self.predict(text)
+        text = validate_text(raw_text)                                  # 1. підготовка даних
+        prediction, provider_name, is_fallback = await self.predict(text)  # 2. AI
+        status, alternatives = interpret(prediction, self.policy)       # 3. обробка результату
 
-        category = prediction.top_category
-        label = CATEGORY_LABELS[category]
-        keywords = prediction.keywords
-        explanation = (
-            f"Категорію «{label}» визначено за словами: {', '.join(keywords)}."
-            if keywords else f"Категорію «{label}» визначено за загальною схожістю опису."
-        )
+        category = label = confidence = None
+        keywords: list[str] = []
+        if status != ResultStatus.NO_RESULT:
+            category = prediction.top_category
+            label = CATEGORY_LABELS[category]
+            confidence = round(prediction.probabilities[category], 3)
+            keywords = prediction.keywords
+        explanation = explain(status, label, keywords, alternatives)
         if is_fallback:
             explanation += " Відповідь резервного алгоритму (основна модель недоступна)."
 
         return ClassificationResult(
+            status=status,
             category=category,
             category_label=label,
-            confidence=round(prediction.probabilities[category], 3),
+            confidence=confidence,
+            alternatives=alternatives,
             keywords=keywords,
             explanation=explanation,
             extracted=self.extractor.extract(text),
