@@ -53,3 +53,10 @@ def test_ai_failure_returns_controlled_503():
 def test_classify_only_digits():
     resp = client.post("/api/v1/classify", json={"text": "12345"})
     assert resp.status_code == 422
+
+
+def test_inflected_known_word_is_not_rejected():
+    """Регресія дефекту лаби 6: «Велосипедний» (у датасеті лише «Велосипед») не має давати no_result."""
+    resp = client.post("/api/v1/classify", json={"text": "Велосипедний шолом"})
+    assert resp.status_code == 200
+    assert resp.json()["status"] != "no_result"

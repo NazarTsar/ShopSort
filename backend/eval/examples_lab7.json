@@ -1,0 +1,15 @@
+[
+  {"text":"Бездротові навушники Sony з шумозаглушенням","expected":"electronics","kind":"typical","from_lab2":true},
+  {"text":"Чоловічі зимові черевики, шкіра, 43 розмір, 2899 грн","expected":"footwear","kind":"typical","from_lab2":true},
+  {"text":"Кава в зернах Lavazza 1 кг","expected":"groceries","kind":"typical","from_lab2":true},
+  {"text":"Дитячий конструктор LEGO City","expected":"toys","kind":"typical","from_lab2":true},
+  {"text":"Порошок для прання 4.5 кг","expected":"household","kind":"typical"},
+  {"text":"Гантелі розбірні 20 кг","expected":"sports","kind":"typical"},
+  {"text":"Ноутбук для навчання","expected":"electronics|uncertain:electronics","kind":"edge","from_lab2":true,"note":"коротке формулювання зі службовим словом"},
+  {"text":"Крем від зморшок нічний","expected":"beauty|uncertain:beauty","kind":"edge","note":"назви немає в шаблонах датасету"},
+  {"text":"Шини зимові R16","expected":"no_result|uncertain:*","kind":"edge","note":"категорія не підтримується (авто)"},
+  {"text":"Пилосос робот","expected":"no_result|uncertain:*","kind":"edge","note":"незнайомий моделі товар"},
+  {"text":"asdfgh qwerty","expected":"no_result|error:422","kind":"invalid","note":"беззмістовний текст"},
+  {"text":"12345","expected":"error:422","kind":"invalid","note":"без літер"},
+  {"text":"   ","expected":"error:422","kind":"invalid","from_lab2":true,"note":"порожній опис"}
+]
