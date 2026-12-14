@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
-from app.categories import CATEGORY_LABELS
+from app.categories import CATEGORY_EXAMPLES, CATEGORY_LABELS
 from app.classifier import ProductClassifier
 from app.extractor import extract_fields
 
@@ -55,6 +55,12 @@ class ClassifyResponse(BaseModel):
     processing_ms: int
 
 
+class CategoryInfo(BaseModel):
+    code: str
+    label: str
+    examples: list[str]
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
     first = exc.errors()[0] if exc.errors() else {}
@@ -72,6 +78,14 @@ async def http_handler(_: Request, exc: HTTPException) -> JSONResponse:
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "model": "tfidf-logreg", "classes": len(classifier.classes)}
+
+
+@app.get("/api/v1/categories", response_model=list[CategoryInfo])
+def categories() -> list[CategoryInfo]:
+    return [
+        CategoryInfo(code=code, label=label, examples=CATEGORY_EXAMPLES.get(code, []))
+        for code, label in CATEGORY_LABELS.items()
+    ]
 
 
 @app.post("/api/v1/classify", response_model=ClassifyResponse)
