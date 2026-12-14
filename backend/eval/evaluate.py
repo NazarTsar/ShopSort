@@ -1,14 +1,22 @@
 """Прогін контрольних прикладів через HTTP API та запис markdown-таблиці.
 
-Запуск (backend має бути запущений):
-    python eval/evaluate.py eval/examples_lab2.json ../docs/lab2/ai-eval.md
-    python eval/evaluate.py eval/examples_lab2.json out.md --url http://127.0.0.1:8000
-Без --url використовується вбудований TestClient (backend запускати не потрібно).
+Запуск:
+    python eval/evaluate.py eval/examples_lab6.json ../docs/lab6/eval-after.md                 # in-process TestClient
+    python eval/evaluate.py eval/examples_lab6.json ../docs/lab6/eval-before.md --baseline      # поведінка до лаби 6
+    python eval/evaluate.py eval/examples_lab6.json out.md --url http://127.0.0.1:8000          # запущений backend
+
+Формат "expected" (варіанти через |):
+    electronics            впевнений результат цієї категорії
+    uncertain:electronics  невпевнений результат, де категорія є серед альтернатив
+    uncertain:*            будь-який невпевнений результат
+    no_result              немає придатного результату
+    error:422              HTTP-помилка з кодом
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -30,18 +38,18 @@ def make_poster(url: str | None):
     return lambda text: client.post("/api/v1/classify", json={"text": text})
 
 
-def summarize(body: dict, status: int) -> tuple[str, str]:
-    """Повертає (фактичний результат, категорія або статус для порівняння)."""
-    if status != 200:
-        return f"HTTP {status}: {body.get('message', '')}", f"error:{status}"
-    status_field = body.get("status", "ok")
-    if status_field == "no_result":
-        return "Немає придатного результату", "no_result"
-    text = f"{body['category']} ({body['confidence']:.2f})"
-    if status_field == "uncertain":
-        alts = ", ".join(a["category"] for a in body.get("alternatives", []))
-        text += f", невпевнено; альтернативи: {alts}"
-    return text, body["category"]
+def outcome(body: dict, status_code: int) -> tuple[str, set[str], str | None]:
+    """(опис для таблиці, множина ключів для порівняння, категорія впевненого результату)."""
+    if status_code != 200:
+        return f"HTTP {status_code}: {body.get('message', '')}", {f"error:{status_code}"}, None
+    status = body.get("status", "ok")
+    if status == "no_result":
+        return "немає придатного результату", {"no_result"}, None
+    if status == "uncertain":
+        alts = [a["category"] for a in body.get("alternatives", [])]
+        text = "невпевнено: " + ", ".join(f"{a['category']} ({a['confidence']:.2f})" for a in body["alternatives"])
+        return text, {f"uncertain:{a}" for a in alts} | {"uncertain:*"}, None
+    return f"{body['category']} ({body['confidence']:.2f})", {body["category"]}, body["category"]
 
 
 def main() -> None:
@@ -49,33 +57,43 @@ def main() -> None:
     parser.add_argument("examples")
     parser.add_argument("output")
     parser.add_argument("--url", default=None)
+    parser.add_argument("--baseline", action="store_true", help="вимкнути обробку невпевненості (версія до лаби 6)")
     parser.add_argument("--title", default="Контрольні приклади AI-функції")
     args = parser.parse_args()
+    if args.baseline:
+        os.environ["SHOPSORT_UNCERTAINTY_HANDLING"] = "false"
 
     examples = json.loads(Path(args.examples).read_text(encoding="utf-8"))
     post = make_poster(args.url)
+    post("прогрів моделі")  # перший виклик навчає модель; його час не враховується
 
     rows = []
-    correct = total_valid = 0
+    accepted_valid = total_valid = confident_wrong = 0
     for i, ex in enumerate(examples, 1):
         started = time.perf_counter()
         resp = post(ex["text"])
         elapsed = int((time.perf_counter() - started) * 1000)
-        actual, key = summarize(resp.json(), resp.status_code)
-        accepted = key in ex["expected"].split("|")
-        if ex.get("kind", "typical") != "invalid":
+        actual, keys, confident_cat = outcome(resp.json(), resp.status_code)
+        expected = set(ex["expected"].split("|"))
+        accepted = bool(keys & expected)
+        kind = ex.get("kind", "typical")
+        if kind != "invalid":
             total_valid += 1
-            correct += accepted
-        rows.append(
-            f"| {i} | {ex.get('kind', 'typical')} | {ex['text']} | {ex['expected']} | {actual} | {elapsed} | "
-            f"{'✅' if accepted else '❌'} {ex.get('note', '')} |"
-        )
+            accepted_valid += accepted
+        if confident_cat is not None and confident_cat not in expected:
+            confident_wrong += 1
+        mark = "✅" if accepted else "❌"
+        prev = " [лаба 2]" if ex.get("from_lab2") else ""
+        rows.append(f"| {i} | {kind}{prev} | {ex['text']} | {ex['expected']} | {actual} | {elapsed} | {mark} {ex.get('note', '')} |")
 
+    mode = "HTTP " + args.url if args.url else "TestClient (in-process)"
     lines = [
         f"# {args.title}",
         "",
-        f"Режим: {'HTTP ' + args.url if args.url else 'TestClient (in-process)'}. "
-        f"Точність на валідних прикладах: **{correct}/{total_valid}**.",
+        f"Режим: {mode}{', baseline (без обробки невпевненості)' if args.baseline else ''}.",
+        "",
+        f"- Прийнятних результатів на валідних прикладах (typical + edge): **{accepted_valid}/{total_valid}**",
+        f"- Впевнено неправильних відповідей (status=ok, категорія не очікувана): **{confident_wrong}**",
         "",
         "| № | Тип | Вхід | Очікувано | Фактично | Час, мс | Висновок |",
         "|---|---|---|---|---|---|---|",
