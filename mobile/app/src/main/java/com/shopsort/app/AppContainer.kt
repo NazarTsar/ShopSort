@@ -9,6 +9,7 @@ import com.shopsort.app.data.repository.RoomHistoryRepository
 import com.shopsort.app.domain.repository.CatalogRepository
 import com.shopsort.app.domain.repository.ClassificationRepository
 import com.shopsort.app.domain.repository.HistoryRepository
+import com.shopsort.app.domain.usecase.ChooseAlternativeUseCase
 import com.shopsort.app.domain.usecase.ClassifyProductUseCase
 
 /** Ручний DI: усі залежності створюються тут і передаються через конструктори. */
@@ -20,4 +21,5 @@ class AppContainer(context: Context) {
     val catalogRepository: CatalogRepository by lazy { RemoteCatalogRepository(api) }
     val historyRepository: HistoryRepository by lazy { RoomHistoryRepository(database.historyDao()) }
     val classifyProductUseCase by lazy { ClassifyProductUseCase(classificationRepository, historyRepository) }
+    val chooseAlternativeUseCase by lazy { ChooseAlternativeUseCase(historyRepository) }
 }

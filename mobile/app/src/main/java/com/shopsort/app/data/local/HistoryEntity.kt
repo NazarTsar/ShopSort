@@ -6,8 +6,10 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Локальний запис історії. Зберігається ЛИШЕ успішний результат (status = "done"):
- * помилки мережі/сервера та невалідні відповіді в базу не потрапляють.
+ * Локальний запис історії. Зберігається лише придатний результат (впевнений або невпевнений з альтернативами):
+ * помилки мережі/сервера, невалідні відповіді та "немає результату" в базу не потрапляють.
+ *
+ * v2 (лаба 6): result_status, alternatives, user_category, user_category_label, is_fallback.
  */
 @Entity(tableName = "history", indices = [Index("created_at")])
 data class HistoryEntity(
@@ -24,6 +26,11 @@ data class HistoryEntity(
     @ColumnInfo(name = "brand") val brand: String?,
     @ColumnInfo(name = "amount") val amount: String?,
     @ColumnInfo(name = "status") val status: String = STATUS_DONE,
+    @ColumnInfo(name = "result_status", defaultValue = "ok") val resultStatus: String = "ok",
+    @ColumnInfo(name = "alternatives", defaultValue = "") val alternatives: String = "",
+    @ColumnInfo(name = "user_category") val userCategory: String? = null,
+    @ColumnInfo(name = "user_category_label") val userCategoryLabel: String? = null,
+    @ColumnInfo(name = "is_fallback", defaultValue = "0") val isFallback: Boolean = false,
 ) {
     companion object {
         const val STATUS_DONE = "done"

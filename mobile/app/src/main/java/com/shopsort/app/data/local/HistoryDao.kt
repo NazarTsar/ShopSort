@@ -17,6 +17,9 @@ interface HistoryDao {
     @Query("SELECT * FROM history WHERE id = :id")
     suspend fun getById(id: Long): HistoryEntity?
 
+    @Query("UPDATE history SET user_category = :code, user_category_label = :label WHERE id = :id")
+    suspend fun setUserCategory(id: Long, code: String, label: String): Int
+
     @Query("DELETE FROM history WHERE id = :id")
     suspend fun deleteById(id: Long): Int
 

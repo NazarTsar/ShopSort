@@ -1,4 +1,4 @@
-// AGP 9 має вбудовану підтримку Kotlin, тому плагін org.jetbrains.kotlin.android не потрібен.
+﻿// AGP 9 має вбудовану підтримку Kotlin, тому плагін org.jetbrains.kotlin.android не потрібен.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,8 +18,8 @@ android {
         applicationId = "com.shopsort.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 6
+        versionName = "0.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }

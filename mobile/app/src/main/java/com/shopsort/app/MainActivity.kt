@@ -59,7 +59,9 @@ class MainActivity : ComponentActivity() {
                 val route = backStack?.destination?.route
                 // ViewModel класифікації прив'язаний до Activity, щоб довідник міг підставити приклад у поле вводу.
                 val classifyVm: ClassifyViewModel = viewModel(
-                    factory = viewModelFactory { initializer { ClassifyViewModel(container.classifyProductUseCase) } },
+                    factory = viewModelFactory { initializer {
+                        ClassifyViewModel(container.classifyProductUseCase, container.chooseAlternativeUseCase)
+                    } },
                 )
                 val historyVm: HistoryViewModel = viewModel(
                     factory = viewModelFactory { initializer { HistoryViewModel(container.historyRepository) } },

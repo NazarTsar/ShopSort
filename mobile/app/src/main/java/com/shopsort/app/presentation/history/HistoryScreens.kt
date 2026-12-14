@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopsort.app.domain.model.HistoryRecord
+import com.shopsort.app.domain.model.ResultStatus
 import com.shopsort.app.presentation.classify.ResultCard
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -97,7 +98,14 @@ private fun HistoryItem(record: HistoryRecord, onClick: () -> Unit) {
             .clickable(onClick = onClick),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(record.result.categoryLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            val r = record.result
+            val suffix = when {
+                r.userChoice != null -> " (обрано вами)"
+                r.status == ResultStatus.UNCERTAIN -> " (невпевнено)"
+                r.isFallback -> " (резервний режим)"
+                else -> ""
+            }
+            Text(r.displayLabel + suffix, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(record.inputSummary, style = MaterialTheme.typography.bodyMedium)
             Text(formatDate(record.createdAt), style = MaterialTheme.typography.bodySmall)
         }

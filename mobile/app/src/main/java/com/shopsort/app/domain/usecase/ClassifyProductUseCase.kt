@@ -4,36 +4,43 @@ import com.shopsort.app.domain.model.AppError
 import com.shopsort.app.domain.model.AppException
 import com.shopsort.app.domain.model.Classification
 import com.shopsort.app.domain.model.ProductInput
+import com.shopsort.app.domain.model.ResultStatus
 import com.shopsort.app.domain.repository.ClassificationRepository
 import com.shopsort.app.domain.repository.HistoryRepository
 import kotlinx.coroutines.CancellationException
 
+/** Результат сценарію: класифікація + id запису в історії (null, якщо не збережено). */
+data class ClassifyOutcome(val result: Classification, val historyId: Long?)
+
 /**
  * Перевіряє введення до мережевого запиту, запускає класифікацію
- * і зберігає в локальну історію ЛИШЕ успішний результат.
+ * і зберігає в локальну історію лише придатний результат (впевнений або невпевнений).
  */
 class ClassifyProductUseCase(
     private val repository: ClassificationRepository,
     private val history: HistoryRepository? = null,
 ) {
 
-    suspend operator fun invoke(rawText: String): Result<Classification> {
+    suspend operator fun invoke(rawText: String): Result<ClassifyOutcome> {
         val text = rawText.trim()
         val validationError = validate(text)
         if (validationError != null) {
             return Result.failure(AppException(AppError.InvalidInput(validationError)))
         }
-        val result = repository.classify(ProductInput(text))
-        result.onSuccess { classification ->
-            try {
-                history?.save(text, classification)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // Збій запису історії не повинен приховувати отриманий результат від користувача.
-            }
+        return repository.classify(ProductInput(text)).map { classification ->
+            ClassifyOutcome(classification, saveIfUseful(text, classification))
         }
-        return result
+    }
+
+    private suspend fun saveIfUseful(text: String, classification: Classification): Long? {
+        if (classification.status == ResultStatus.NO_RESULT) return null
+        return try {
+            history?.save(text, classification)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null // Збій запису історії не повинен приховувати отриманий результат від користувача.
+        }
     }
 
     companion object {

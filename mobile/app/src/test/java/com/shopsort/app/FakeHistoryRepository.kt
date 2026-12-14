@@ -1,5 +1,6 @@
 package com.shopsort.app
 
+import com.shopsort.app.domain.model.Alternative
 import com.shopsort.app.domain.model.Classification
 import com.shopsort.app.domain.model.HistoryRecord
 import com.shopsort.app.domain.repository.HistoryRepository
@@ -24,6 +25,12 @@ class FakeHistoryRepository : HistoryRepository {
         val id = nextId++
         records.value = records.value + HistoryRecord(id, clock++, inputText, result)
         return id
+    }
+
+    override suspend fun setUserChoice(id: Long, choice: Alternative) {
+        records.value = records.value.map {
+            if (it.id == id) it.copy(result = it.result.copy(userChoice = choice)) else it
+        }
     }
 
     override suspend fun delete(id: Long) {
