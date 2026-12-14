@@ -15,7 +15,7 @@ SHOTS = Path(__file__).resolve().parents[2] / "docs" / "screenshots"
 STUDENT = "Чучман В.М."
 TEACHER = "доц. Андрущак В.С."
 DISCIPLINE = "Програмування мобільних додатків"
-REPO = "https://github.com/<логін>/ShopSort"
+REPO = "https://github.com/NazarTsar/ShopSort"
 
 
 def new(n, theme, goal):
@@ -127,7 +127,7 @@ def lab1():
     r.sub("6. Git-репозиторій")
     r.p("Створено Git-репозиторій `ShopSort` (назва відображає тематику – сортування товарів за категоріями) з "
         "файлом README.md, що містить опис ідеї, структуру проєкту та команди запуску.")
-    r.todo(f"Посилання на публічний репозиторій: {REPO}")
+    r.p(f"Посилання на публічний репозиторій: {REPO}")
 
     r.section("Висновки")
     r.p("У ході лабораторної роботи налаштовано середовище розробки Android Studio (SDK 37.1, Gradle 9.6, AGP 9.5) "
@@ -797,7 +797,7 @@ def lab7():
     r.bullets(["APK: `release/ShopSort-1.0.0-debug.apk` – навчальна debug-збірка версії 1.0.0, тег `lab7-final`;",
                "README: вимоги, запуск backend і Android, адреса API, кроки перевірки; `.env.example` без секретів;",
                "Knowledge Base в `docs/` відповідає фінальному коду; звіти лабораторних робіт – у `docs/lab1–lab7`."])
-    r.todo(f"Посилання на репозиторій: {REPO}")
+    r.p(f"Посилання на репозиторій: {REPO} (фінальна версія – тег lab7-final).")
     r.p("Coding agent (Claude Code) генерував код за Knowledge Base, писав тести до кожної зміни і запускав "
         "pytest та gradlew після кожного етапу; частину дефектів знайдено саме тестами.")
 
