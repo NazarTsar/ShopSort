@@ -26,3 +26,5 @@ Thumbs.db
 ЗАПУСТИТИ-ВСЕ.bat
 tools/run_all.ps1
 release/ShopSort-1.0.0-emulator.apk
+ЗВІТИ.html
+tools/build_reports_html.py

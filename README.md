@@ -10,7 +10,7 @@
 | `backend/` | Python 3.12, FastAPI, Pydantic, scikit-learn (TF-IDF + LogisticRegression) |
 | `docs/` | звіти лабораторних робіт |
 
-**Швидкий старт:** `1-ЗАПУСТИТИ-СЕРВЕР.bat` → `2-ВІДКРИТИ-ANDROID-STUDIO.bat` → Run. Усі звіти в одному файлі: `ЗВІТИ.html`.
+**Швидкий старт:** `1-ЗАПУСТИТИ-СЕРВЕР.bat` → `2-ВІДКРИТИ-ANDROID-STUDIO.bat` → Run.
 
 ## Вимоги до середовища
 
