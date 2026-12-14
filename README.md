@@ -1,4 +1,4 @@
-# ShopSort
+﻿# ShopSort
 
 Мобільний AI-помічник продавця (галузь: торгівля). Користувач вводить опис товару, а застосунок визначає категорію каталогу, пояснює рішення і виділяє бренд, ціну та обсяг.
 
@@ -7,6 +7,8 @@
 | `mobile/` | Kotlin, Jetpack Compose, Retrofit, kotlinx.serialization, Room |
 | `backend/` | Python 3.12, FastAPI, Pydantic, scikit-learn (TF-IDF + LogisticRegression) |
 | `docs/` | звіти лабораторних робіт |
+
+**Швидкий старт:** `1-ЗАПУСТИТИ-СЕРВЕР.bat` → `2-ВІДКРИТИ-ANDROID-STUDIO.bat` → Run. Покроково: [ЯК-ЗАПУСТИТИ.md](ЯК-ЗАПУСТИТИ.md). Усі звіти в одному файлі: `ЗВІТИ.html`.
 
 ## Вимоги до середовища
 
