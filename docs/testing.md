@@ -6,7 +6,7 @@
 # backend
 cd backend; .\.venv\Scripts\python -m pytest -q
 # прогін контрольних прикладів AI (backend запущено)
-.\.venv\Scripts\python eval\evaluate.py eval\examples_lab2.json ..\docs\lab2\ai-eval.md --url http://127.0.0.1:8000
+.\.venv\Scripts\python eval\evaluate.py eval\examples_lab7.json ..\docs\lab7\ai-eval.md --url http://127.0.0.1:8000
 
 # mobile
 cd mobile; .\gradlew testDebugUnitTest

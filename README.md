@@ -40,6 +40,16 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 **Лаба 6:** обрано **варіант А (розширення AI-функції)**: обробка невпевненого результату. Відповідь має `status` (`ok` / `uncertain` / `no_result`) і `alternatives`; у застосунку можна обрати категорію з варіантів, а «немає результату» показується окремо від помилки. Порівняння до/після: `$env:SHOPSORT_UNCERTAINTY_HANDLING = "false"` повертає стару поведінку.
 
+## Готовий APK (лаба 7)
+
+`release/ShopSort-1.0.0-debug.apk` — навчальна **debug-збірка** версії 1.0.0 (тег `lab7-final`), адреса API `http://10.0.2.2:8000/` (емулятор Android).
+
+```powershell
+adb install -r release\ShopSort-1.0.0-debug.apk
+```
+
+Для фізичного телефона APK треба зібрати зі своєю адресою (див. нижче).
+
 ## Запуск Android
 
 1. Відкрити папку `mobile/` в Android Studio і дочекатися Gradle Sync.
@@ -55,6 +65,17 @@ cd mobile
 .\gradlew testDebugUnitTest assembleDebug
 # APK: mobile/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Кроки перевірки
+
+1. `http://127.0.0.1:8000/health` → `{"status":"ok",...}`.
+2. У застосунку: «Бездротові навушники Sony з шумозаглушенням, 3499 грн» → «Електроніка», бренд Sony, ціна 3499 грн → запис в «Історії».
+3. «Ноутбук для навчання» → «Модель не впевнена» + варіанти → обрати категорію.
+4. «asdfgh qwerty» → «Не вдалося визначити категорію» + «Уточнити опис».
+5. Зупинити backend → «Сервер недоступний» → запустити → «Повторити».
+6. Контрольний набір AI: `cd backend; .\.venv\Scripts\python eval\evaluate.py eval\examples_lab7.json ..\docs\lab7\ai-eval.md --url http://127.0.0.1:8000`.
+
+Модель окремо завантажувати не треба: вона навчається при старті backend з `backend/data/products.csv` (у репозиторії).
 
 ## API
 
@@ -76,5 +97,6 @@ cd mobile
 - [Лаба 4: локальна історія (Room)](docs/lab4/report.md)
 - [Лаба 5: архітектура backend, DI, fallback](docs/lab5/report.md)
 - [Лаба 6: невпевнений результат, альтернативи, «немає результату»](docs/lab6/report.md)
+- [Лаба 7: фінальна інтеграція, перевірки, APK](docs/lab7/report.md) · [план захисту](docs/lab7/defense.md)
 
 Knowledge Base: [docs/](docs/) (`project-overview`, `architecture`, `api-contract`, `ai-component`, `testing`, `ai-instructions` тощо).
