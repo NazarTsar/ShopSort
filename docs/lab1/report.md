@@ -11,8 +11,8 @@
 | JDK для Gradle | JetBrains Runtime 25 (вбудований в Android Studio) |
 | Gradle / AGP | 9.6.0 / 9.5.3 |
 
-Базовий проєкт запущено на емуляторі: скріншот `docs/screenshots/lab1_emulator.png`.
-Скріншот запуску на фізичному телефоні: `docs/screenshots/lab1_phone.png` (додає студент після запуску на власному пристрої).
+Базовий проєкт збирається (`gradlew assembleDebug` — BUILD SUCCESSFUL). Емулятор на цьому комп'ютері не стартує: у BIOS вимкнено апаратну віртуалізацію Intel VT-x (`systeminfo`: «Virtualization Enabled In Firmware: No»), тому для запуску треба увімкнути її в BIOS або використати телефон.
+Скріншоти запуску: `docs/screenshots/lab1_emulator.png`, `docs/screenshots/lab1_phone.png` (додаються після запуску).
 
 ## 2. Вибір індустрії: торгівля
 
