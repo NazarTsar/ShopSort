@@ -5,9 +5,17 @@ import com.shopsort.app.domain.model.AppException
 import com.shopsort.app.domain.model.Classification
 import com.shopsort.app.domain.model.ProductInput
 import com.shopsort.app.domain.repository.ClassificationRepository
+import com.shopsort.app.domain.repository.HistoryRepository
+import kotlinx.coroutines.CancellationException
 
-/** Перевіряє введення до мережевого запиту і запускає класифікацію. */
-class ClassifyProductUseCase(private val repository: ClassificationRepository) {
+/**
+ * Перевіряє введення до мережевого запиту, запускає класифікацію
+ * і зберігає в локальну історію ЛИШЕ успішний результат.
+ */
+class ClassifyProductUseCase(
+    private val repository: ClassificationRepository,
+    private val history: HistoryRepository? = null,
+) {
 
     suspend operator fun invoke(rawText: String): Result<Classification> {
         val text = rawText.trim()
@@ -15,7 +23,17 @@ class ClassifyProductUseCase(private val repository: ClassificationRepository) {
         if (validationError != null) {
             return Result.failure(AppException(AppError.InvalidInput(validationError)))
         }
-        return repository.classify(ProductInput(text))
+        val result = repository.classify(ProductInput(text))
+        result.onSuccess { classification ->
+            try {
+                history?.save(text, classification)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Збій запису історії не повинен приховувати отриманий результат від користувача.
+            }
+        }
+        return result
     }
 
     companion object {
