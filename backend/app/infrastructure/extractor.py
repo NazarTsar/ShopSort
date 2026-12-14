@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+from app.domain.models import ExtractedFields
+
 KNOWN_BRANDS = [
     "Samsung", "Xiaomi", "Apple", "Lenovo", "Sony", "JBL", "Asus", "TP-Link", "Logitech",
     "Zara", "H&M", "Reserved", "Levi's", "Mango", "Uniqlo", "Colin's",
@@ -56,11 +58,7 @@ def extract_amount(text: str) -> str | None:
     return f"{match.group(1)} {match.group(2)}"
 
 
-def extract_fields(text: str) -> dict:
-    price, currency = extract_price(text)
-    return {
-        "price": price,
-        "currency": currency,
-        "brand": extract_brand(text),
-        "amount": extract_amount(text),
-    }
+class RegexFieldExtractor:
+    def extract(self, text: str) -> ExtractedFields:
+        price, currency = extract_price(text)
+        return ExtractedFields(price=price, currency=currency, brand=extract_brand(text), amount=extract_amount(text))

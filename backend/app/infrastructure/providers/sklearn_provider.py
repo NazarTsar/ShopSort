@@ -1,10 +1,11 @@
-"""AI-компонент: класифікатор категорії товару за текстовим описом.
+"""Real provider: TF-IDF (слова 1-2 + символьні n-грами 3-5) + LogisticRegression (scikit-learn).
 
-Модель: TF-IDF (слова 1-2 + символьні n-грами 3-5) + LogisticRegression (scikit-learn).
-Навчається при старті сервера на синтетичному наборі data/products.csv (< 1 с).
+Навчається при створенні на синтетичному наборі data/products.csv (< 1 с).
+Єдине місце в проєкті, яке залежить від scikit-learn.
 """
 from __future__ import annotations
 
+import asyncio
 import csv
 import re
 from pathlib import Path
@@ -12,6 +13,8 @@ from pathlib import Path
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
+
+from app.domain.models import ProviderPrediction
 
 _TOKEN_RE = re.compile(r"[\w'’-]{3,}", re.UNICODE)
 
@@ -39,22 +42,24 @@ def build_pipeline() -> Pipeline:
     ])
 
 
-class ProductClassifier:
+class SklearnProvider:
+    name = "sklearn-tfidf-logreg"
+
     def __init__(self, dataset_path: str | Path):
         texts, labels = load_dataset(dataset_path)
         self.pipeline = build_pipeline()
         self.pipeline.fit(texts, labels)
-        self.classes: list[str] = list(self.pipeline.classes_)
+        self.classes: list[str] = [str(c) for c in self.pipeline.classes_]
 
-    def predict_proba(self, text: str) -> dict[str, float]:
+    async def predict(self, text: str) -> ProviderPrediction:
+        # CPU-робота виконується в окремому потоці, щоб таймаут сервісу міг перервати очікування.
+        return await asyncio.to_thread(self.predict_sync, text)
+
+    def predict_sync(self, text: str) -> ProviderPrediction:
         probs = self.pipeline.predict_proba([text])[0]
-        return {cls: float(p) for cls, p in zip(self.classes, probs)}
-
-    def predict(self, text: str) -> tuple[str, float, list[str]]:
-        """Повертає (категорія, confidence, ключові слова-пояснення)."""
-        probs = self.predict_proba(text)
-        category = max(probs, key=probs.get)
-        return category, probs[category], self.keywords(text, category)
+        probabilities = {cls: float(p) for cls, p in zip(self.classes, probs)}
+        top = max(probabilities, key=probabilities.get)
+        return ProviderPrediction(probabilities, self.keywords(text, top))
 
     def keywords(self, text: str, category: str, top_n: int = 3) -> list[str]:
         """Слова з опису, які самі по собі найсильніше вказують на категорію."""
