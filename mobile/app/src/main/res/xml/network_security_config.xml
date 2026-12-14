@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Навчальний проєкт: backend працює локально по HTTP (емулятор 10.0.2.2 або IP ноутбука в Wi-Fi).
+     Для production потрібен HTTPS і заборона cleartext. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
