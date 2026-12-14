@@ -1,0 +1,8 @@
+[
+  {"text": "Бездротові навушники Sony з шумозаглушенням", "expected": "electronics", "kind": "typical"},
+  {"text": "Чоловічі зимові черевики, шкіра, 43 розмір, 2899 грн", "expected": "footwear", "kind": "typical"},
+  {"text": "Кава в зернах Lavazza 1 кг", "expected": "groceries", "kind": "typical"},
+  {"text": "Дитячий конструктор LEGO City", "expected": "toys", "kind": "typical"},
+  {"text": "Ноутбук для навчання", "expected": "electronics", "kind": "edge", "note": "коротке формулювання, якого немає в шаблонах датасету"},
+  {"text": "   ", "expected": "error:422", "kind": "invalid", "note": "порожній опис відхиляється"}
+]
