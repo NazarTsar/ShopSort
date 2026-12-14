@@ -2,7 +2,58 @@
 
 Мобільний AI-помічник продавця (галузь: торгівля). Користувач вводить опис товару, а застосунок визначає категорію каталогу, пояснює рішення і виділяє бренд, ціну та обсяг.
 
-- Android: Kotlin, Jetpack Compose
-- Backend: Python, FastAPI, scikit-learn
+| Частина | Технології |
+|---|---|
+| `mobile/` | Kotlin, Jetpack Compose, Retrofit, kotlinx.serialization |
+| `backend/` | Python 3.12, FastAPI, Pydantic, scikit-learn (TF-IDF + LogisticRegression) |
+| `docs/` | звіти лабораторних робіт |
 
-Звіт лабораторної роботи №1: [docs/lab1/report.md](docs/lab1/report.md)
+## Вимоги до середовища
+
+- Python 3.12
+- Android Studio 2026.2+ (AGP 9.5, Gradle 9.6, JDK 17+; підійде вбудований JBR)
+- Android SDK Platform 37.1 (Gradle завантажить автоматично)
+
+## Запуск backend
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+python data\generate_dataset.py        # створює data/products.csv (вже є в репозиторії)
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Перевірка: `http://127.0.0.1:8000/health`, Swagger UI: `http://127.0.0.1:8000/docs`.
+Тести: `pytest`.
+
+## Запуск Android
+
+1. Відкрити папку `mobile/` в Android Studio і дочекатися Gradle Sync.
+2. Запустити конфігурацію `app` на емуляторі: адреса backend за замовчуванням `http://10.0.2.2:8000/`.
+3. Для фізичного телефону в тій самій Wi-Fi мережі вказати IP ноутбука (`ipconfig`) у `mobile/gradle.properties`:
+   `shopsort.apiBaseUrl=http://192.168.x.x:8000/` або при збірці: `.\gradlew assembleDebug -Pshopsort.apiBaseUrl=http://192.168.x.x:8000/`.
+   На ноутбуці слід дозволити вхідні з'єднання на порт 8000 у брандмауері Windows.
+
+Збірка і тести з командного рядка:
+
+```powershell
+cd mobile
+.\gradlew testDebugUnitTest assembleDebug
+# APK: mobile/app/build/outputs/apk/debug/app-debug.apk
+```
+
+## API
+
+| Метод | Шлях | Опис |
+|---|---|---|
+| GET | `/health` | доступність сервісу |
+| POST | `/api/v1/classify` | `{"text": "..."}` → категорія, впевненість, пояснення, виділені поля |
+
+Приклади запитів і відповідей: [docs/lab2/report.md](docs/lab2/report.md).
+
+## Звіти
+
+- [Лаба 1: концепція](docs/lab1/report.md)
+- [Лаба 2: MVP](docs/lab2/report.md)
