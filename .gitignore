@@ -20,3 +20,9 @@ captures/
 # OS
 .DS_Store
 Thumbs.db
+
+# Локальні файли запуску (не публікуються)
+ЯК-ЗАПУСТИТИ.md
+ЗАПУСТИТИ-ВСЕ.bat
+tools/run_all.ps1
+release/ShopSort-1.0.0-emulator.apk
