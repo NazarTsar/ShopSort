@@ -38,6 +38,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 **Лаба 5:** обрано **варіант Б (FastAPI backend architecture)**, сценарій `POST /api/v1/classify`, розширення: fallback provider. Структура: `app/api`, `app/schemas`, `app/domain`, `app/services`, `app/infrastructure/providers`, `app/core`.
 
+**Лаба 6:** обрано **варіант А (розширення AI-функції)**: обробка невпевненого результату. Відповідь має `status` (`ok` / `uncertain` / `no_result`) і `alternatives`; у застосунку можна обрати категорію з варіантів, а «немає результату» показується окремо від помилки. Порівняння до/після: `$env:SHOPSORT_UNCERTAINTY_HANDLING = "false"` повертає стару поведінку.
+
 ## Запуск Android
 
 1. Відкрити папку `mobile/` в Android Studio і дочекатися Gradle Sync.
@@ -59,7 +61,10 @@ cd mobile
 | Метод | Шлях | Опис |
 |---|---|---|
 | GET | `/health` | доступність сервісу |
-| POST | `/api/v1/classify` | `{"text": "..."}` → категорія, впевненість, пояснення, виділені поля |
+| POST | `/api/v1/classify` | `{"text": "..."}` → статус, категорія, впевненість, альтернативи, пояснення, виділені поля |
+| GET | `/api/v1/categories` | довідник категорій з прикладами |
+
+Повний контракт: [docs/api-contract.md](docs/api-contract.md).
 
 Приклади запитів і відповідей: [docs/lab2/report.md](docs/lab2/report.md).
 
@@ -70,5 +75,6 @@ cd mobile
 - [Лаба 3: Knowledge Base і vibe coding](docs/lab3/report.md)
 - [Лаба 4: локальна історія (Room)](docs/lab4/report.md)
 - [Лаба 5: архітектура backend, DI, fallback](docs/lab5/report.md)
+- [Лаба 6: невпевнений результат, альтернативи, «немає результату»](docs/lab6/report.md)
 
 Knowledge Base: [docs/](docs/) (`project-overview`, `architecture`, `api-contract`, `ai-component`, `testing`, `ai-instructions` тощо).

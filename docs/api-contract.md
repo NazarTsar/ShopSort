@@ -22,15 +22,31 @@ Response `200`:
 
 | Поле | Тип | Опис |
 |---|---|---|
-| `category` | string | код категорії (`electronics`, `clothing`, `footwear`, `groceries`, `household`, `beauty`, `home`, `sports`, `toys`, `books`) |
-| `category_label` | string | назва українською |
-| `confidence` | float 0–1 | ймовірність LogisticRegression для обраного класу |
-| `keywords` | string[] | до 3 слів з опису, що найбільше вплинули |
+| `status` | string | `ok` — впевнений результат; `uncertain` — модель не впевнена, див. `alternatives`; `no_result` — придатного результату немає (лаба 6) |
+| `category` | string \| null | код категорії (`electronics`, `clothing`, `footwear`, `groceries`, `household`, `beauty`, `home`, `sports`, `toys`, `books`); `null` при `no_result` |
+| `category_label` | string \| null | назва українською; `null` при `no_result` |
+| `confidence` | float 0–1 \| null | ймовірність LogisticRegression для обраного класу; `null` при `no_result` |
+| `alternatives` | `{category, category_label, confidence}[]` | до 3 найімовірніших категорій; непорожній при `uncertain`, порожній при `ok`/`no_result` (лаба 6) |
+| `keywords` | string[] | до 3 слів з опису, що найбільше вплинули (без службових слів) |
 | `explanation` | string | пояснення для користувача |
 | `extracted` | object | `price: float?`, `currency: "UAH"/"USD"/"EUR"?`, `brand: string?`, `amount: string?` |
 | `provider` | string | `sklearn-tfidf-logreg` або `keyword-rules` (лаба 5) |
 | `is_fallback` | bool | `true`, якщо відповів резервний провайдер правил (лаба 5) |
 | `processing_ms` | int | час обробки на сервері |
+
+Правила статусу (`ResultPolicy`, лаба 6): `no_result`, якщо в описі немає жодного знайомого моделі слова або `confidence < 0.15`; `uncertain`, якщо `confidence < 0.5`; інакше `ok`. Пороги — `SHOPSORT_UNCERTAIN_THRESHOLD`, `SHOPSORT_NO_RESULT_THRESHOLD`; `SHOPSORT_UNCERTAINTY_HANDLING=false` повертає поведінку до лаби 6 (завжди `ok`). `no_result` — це **не помилка**: HTTP 200, клієнт пропонує уточнити опис і не зберігає запис в історію.
+
+Приклад `uncertain`:
+
+```json
+{"status": "uncertain", "category": "household", "category_label": "Побутова хімія", "confidence": 0.2,
+ "alternatives": [{"category": "household", "category_label": "Побутова хімія", "confidence": 0.2},
+                  {"category": "electronics", "category_label": "Електроніка", "confidence": 0.18}],
+ "keywords": ["ноутбук"], "explanation": "Модель не впевнена. Оберіть категорію з варіантів.", "extracted": {},
+ "provider": "sklearn-tfidf-logreg", "is_fallback": false, "processing_ms": 6}
+```
+
+Приклад `no_result`: `{"status": "no_result", "category": null, "category_label": null, "confidence": null, "alternatives": [], ...}`.
 
 Помилки: `422 validation_error` (невалідне тіло або текст), `503 ai_unavailable` (основний і резервний провайдери недоступні), `500 internal_error`.
 
