@@ -16,7 +16,9 @@ cd mobile; .\gradlew testDebugUnitTest
 
 | Файл | Що перевіряє |
 |---|---|
-| `backend/tests/test_api.py` | health, валідний запит, порожній/відсутній/цифровий текст, контрольована 503 при збої AI |
+| `backend/tests/test_api.py` | regression HTTP: health, валідний запит, порожній/відсутній/цифровий текст, 503 через `dependency_overrides` |
+| `backend/tests/test_service.py` | сервіс без реальної моделі: stub/mock провайдери, валідація, некоректна відповідь провайдера, fallback при збої і таймауті |
+| `backend/tests/test_config.py` | читання env, composition root |
 | `backend/tests/test_categories.py` | довідник категорій: 10 категорій, приклади класифікуються у свою категорію |
 | `mobile/.../ClassifyProductUseCaseTest` | валідація до мережі, trim |
 | `mobile/.../ClassifyViewModelTest` | Idle→Loading→Success, retry після помилки, подвійне натискання, reset |
@@ -29,6 +31,6 @@ cd mobile; .\gradlew testDebugUnitTest
 1. Коректний опис → результат.
 2. Порожній опис → кнопка неактивна / повідомлення.
 3. Backend зупинено → помилка «Сервер недоступний» + «Повторити»; після запуску backend повтор успішний.
-4. `SHOPSORT_FORCE_AI_ERROR=true` → повідомлення про недоступність AI.
+4. `SHOPSORT_FORCE_AI_ERROR=true` → відповідь резервного алгоритму (`is_fallback`); додатково `SHOPSORT_FALLBACK_ENABLED=false` → повідомлення про недоступність AI і «Повторити».
 5. Довідник категорій → тап по прикладу → текст у полі → класифікація.
 6. Історія: два запити → обидва в списку, новіший зверху → закрити застосунок (свайп з недавніх) → відкрити → записи на місці → видалити один → перезапуск → запис не повернувся.

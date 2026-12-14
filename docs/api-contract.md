@@ -3,12 +3,12 @@
 Base URL: `http://<host>:8000`. Усі помилки мають формат:
 
 ```json
-{"error_code": "validation_error | http_error", "message": "Текст для користувача"}
+{"error_code": "validation_error | ai_unavailable | internal_error | http_error", "message": "Текст для користувача"}
 ```
 
 ## GET /health
 
-`200 {"status": "ok", "model": "tfidf-logreg", "classes": 10}`
+`200 {"status": "ok", "provider": "sklearn-tfidf-logreg", "fallback": "keyword-rules", "classes": 10}`
 
 ## POST /api/v1/classify
 
@@ -28,9 +28,11 @@ Response `200`:
 | `keywords` | string[] | до 3 слів з опису, що найбільше вплинули |
 | `explanation` | string | пояснення для користувача |
 | `extracted` | object | `price: float?`, `currency: "UAH"/"USD"/"EUR"?`, `brand: string?`, `amount: string?` |
+| `provider` | string | `sklearn-tfidf-logreg` або `keyword-rules` (лаба 5) |
+| `is_fallback` | bool | `true`, якщо відповів резервний провайдер правил (лаба 5) |
 | `processing_ms` | int | час обробки на сервері |
 
-Помилки: `422 validation_error` (невалідне тіло або текст), `503 http_error` (збій AI-компонента).
+Помилки: `422 validation_error` (невалідне тіло або текст), `503 ai_unavailable` (основний і резервний провайдери недоступні), `500 internal_error`.
 
 ## GET /api/v1/categories
 

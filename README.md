@@ -28,6 +28,16 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 Перевірка: `http://127.0.0.1:8000/health`, Swagger UI: `http://127.0.0.1:8000/docs`.
 Тести: `pytest`.
 
+Конфігурація через змінні середовища (див. `backend/.env.example`), наприклад демонстрація збою AI:
+
+```powershell
+$env:SHOPSORT_FORCE_AI_ERROR = "true"      # основна модель "падає", відповідає fallback
+$env:SHOPSORT_FALLBACK_ENABLED = "false"   # і без fallback -> 503 та кнопка "Повторити" в застосунку
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+**Лаба 5:** обрано **варіант Б (FastAPI backend architecture)**, сценарій `POST /api/v1/classify`, розширення: fallback provider. Структура: `app/api`, `app/schemas`, `app/domain`, `app/services`, `app/infrastructure/providers`, `app/core`.
+
 ## Запуск Android
 
 1. Відкрити папку `mobile/` в Android Studio і дочекатися Gradle Sync.
@@ -59,5 +69,6 @@ cd mobile
 - [Лаба 2: MVP](docs/lab2/report.md)
 - [Лаба 3: Knowledge Base і vibe coding](docs/lab3/report.md)
 - [Лаба 4: локальна історія (Room)](docs/lab4/report.md)
+- [Лаба 5: архітектура backend, DI, fallback](docs/lab5/report.md)
 
 Knowledge Base: [docs/](docs/) (`project-overview`, `architecture`, `api-contract`, `ai-component`, `testing`, `ai-instructions` тощо).

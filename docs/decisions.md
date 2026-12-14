@@ -10,3 +10,5 @@
 | D6 | Mobile: ViewModel → UseCase → Repository interface, ручний DI (`AppContainer`) | тести ViewModel з fake-репозиторієм без мережі; Hilt надлишковий для MVP |
 | D7 | Адреса API через Gradle-властивість `shopsort.apiBaseUrl` → `BuildConfig` | один APK для емулятора, інший для телефона без зміни коду |
 | D8 | AGP 9.5 / Gradle 9.6 / compileSdk 37.1 | відповідає встановленій Android Studio 2026.2 |
+| D9 | Лаба 5, варіант Б: Router → Service → `CategoryProvider` Protocol, DI через `Depends` + composition root | backend мав змішані відповідальності, mobile уже був шаруватим |
+| D10 | Fallback на правила за ключовими словами | користувач отримує результат навіть при збої моделі; позначка `is_fallback` чесно повідомляє про режим |
